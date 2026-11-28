@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+db.sqlite3
+.env
+.venv/
+venv/
+.python-version
+
+# Django
+media/
+staticfiles/
+
+# Elastic Beanstalk
+.elasticbeanstalk/local.yaml
+.elasticbeanstalk/saved_configs/
+.ebignore.bak
+
+# Lambda / build
+build/
+lambda/thumbnail/*.zip
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/settings.json
+
+# Registros
+*.log

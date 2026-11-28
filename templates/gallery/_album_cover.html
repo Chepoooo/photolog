@@ -1,0 +1,7 @@
+{% if album.cover %}
+  <img src="{{ album.cover.thumbnail_url }}" alt=""
+       onerror="this.onerror=null;this.src='{{ album.cover.image.url }}';"
+       class="h-44 w-full object-cover">
+{% else %}
+  <div class="grid h-44 w-full place-items-center bg-slate-800 text-4xl text-slate-600">🖼️</div>
+{% endif %}

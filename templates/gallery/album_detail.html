@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ album.title }} · Photolog{% endblock %}
+
+{% block content %}
+<a href="{% if is_owner %}{% url 'gallery:album_list' %}{% else %}{% url 'gallery:explore' %}{% endif %}"
+   class="text-sm text-slate-400 hover:text-slate-200">← Volver</a>
+
+<div class="mt-3 flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="text-2xl font-semibold">{{ album.title }}</h1>
+      {% if album.is_public %}
+        <span class="rounded-full bg-emerald-900/60 px-2 py-0.5 text-[11px] text-emerald-300">público</span>
+      {% else %}
+        <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-400">privado</span>
+      {% endif %}
+    </div>
+    <p class="mt-1 max-w-2xl text-sm text-slate-400">
+      {{ album.description|default:"Sin descripción" }}
+    </p>
+    <p class="mt-2 text-xs text-slate-500">
+      {{ album.owner.username }} · {{ photos|length }} foto{{ photos|length|pluralize }}
+    </p>
+  </div>
+
+  {% if is_owner %}
+    <a href="{% url 'gallery:album_update' album.slug %}"
+       class="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800">
+      Editar álbum
+    </a>
+  {% endif %}
+</div>
+
+{% if is_owner %}
+  <form method="post" action="{% url 'gallery:photo_upload' album.slug %}" enctype="multipart/form-data"
+        class="mt-6 rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+    {% csrf_token %}
+    <h2 class="text-sm font-medium text-slate-300">Subir fotos</h2>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+      <div>
+        <label for="{{ upload_form.images.id_for_label }}" class="mb-1 block text-xs text-slate-400">Imágenes</label>
+        {{ upload_form.images }}
+      </div>
+      <div>
+        <label for="{{ upload_form.caption.id_for_label }}" class="mb-1 block text-xs text-slate-400">Pie de foto (opcional)</label>
+        {{ upload_form.caption }}
+      </div>
+    </div>
+    <p class="mt-2 text-xs text-slate-500">{{ upload_form.images.help_text }}</p>
+    <button type="submit"
+            class="mt-4 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-400">
+      Subir a S3
+    </button>
+  </form>
+{% endif %}
+
+{% if photos %}
+  <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for photo in photos %}
+      <figure class="group overflow-hidden rounded-xl border border-slate-800 bg-slate-900/50">
+        <button type="button" class="block w-full cursor-zoom-in"
+                data-full="{{ photo.image.url }}"
+                data-caption="{{ photo.caption }}">
+          <img src="{{ photo.thumbnail_url }}" alt="{{ photo.caption }}"
+               onerror="this.onerror=null;this.src='{{ photo.image.url }}';"
+               class="h-56 w-full object-cover transition group-hover:opacity-90">
+        </button>
+        <figcaption class="flex items-center justify-between gap-2 px-3 py-2 text-xs text-slate-400">
+          <span class="truncate">{{ photo.caption|default:"Sin pie de foto" }}</span>
+          {% if is_owner %}
+            <form method="post" action="{% url 'gallery:photo_delete' photo.pk %}"
+                  onsubmit="return confirm('¿Borrar esta foto? También se eliminará de S3.');">
+              {% csrf_token %}
+              <button type="submit" class="rounded px-2 py-1 text-rose-400 hover:bg-rose-950/60 hover:text-rose-300">
+                Borrar
+              </button>
+            </form>
+          {% endif %}
+        </figcaption>
+      </figure>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="mt-8 rounded-xl border border-dashed border-slate-700 p-10 text-center text-sm text-slate-400">
+    Este álbum aún no tiene fotos.
+  </p>
+{% endif %}
+
+<div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+  <button type="button" id="lightbox-close"
+          class="absolute right-4 top-4 rounded-lg bg-slate-800/80 px-3 py-2 text-sm text-white hover:bg-slate-700">
+    Cerrar ✕
+  </button>
+  <figure class="max-h-full max-w-4xl">
+    <img id="lightbox-img" src="" alt="" class="max-h-[80vh] w-auto rounded-lg">
+    <figcaption id="lightbox-caption" class="mt-3 text-center text-sm text-slate-300"></figcaption>
+  </figure>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const box = document.getElementById("lightbox");
+    const img = document.getElementById("lightbox-img");
+    const caption = document.getElementById("lightbox-caption");
+
+    function open(src, text) {
+      img.src = src;
+      img.alt = text || "";
+      caption.textContent = text || "";
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+    }
+    function close() {
+      box.classList.add("hidden");
+      box.classList.remove("flex");
+      img.src = "";
+    }
+
+    document.querySelectorAll("[data-full]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        open(btn.dataset.full, btn.dataset.caption);
+      });
+    });
+    document.getElementById("lightbox-close").addEventListener("click", close);
+    box.addEventListener("click", function (event) {
+      if (event.target === box) close();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") close();
+    });
+  })();
+</script>
+{% endblock %}

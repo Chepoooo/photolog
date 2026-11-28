@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar · Photolog{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-md">
+  <h1 class="text-2xl font-semibold">Entrar</h1>
+  <p class="mt-1 text-sm text-slate-400">Accede para gestionar tus álbumes.</p>
+
+  <form method="post" class="mt-6 space-y-4 rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="rounded-lg border border-rose-800 bg-rose-950/60 px-3 py-2 text-sm text-rose-200">
+        {{ form.non_field_errors|join:" " }}
+      </div>
+    {% endif %}
+
+    <div>
+      <label for="{{ form.username.id_for_label }}" class="mb-1 block text-sm text-slate-300">Usuario</label>
+      {{ form.username }}
+    </div>
+
+    <div>
+      <label for="{{ form.password.id_for_label }}" class="mb-1 block text-sm text-slate-300">Contraseña</label>
+      {{ form.password }}
+    </div>
+
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="w-full rounded-lg bg-indigo-500 px-4 py-2.5 font-medium text-white hover:bg-indigo-400">
+      Entrar
+    </button>
+  </form>
+
+  <p class="mt-4 text-center text-sm text-slate-400">
+    ¿No tienes cuenta?
+    <a href="{% url 'gallery:signup' %}" class="text-indigo-400 hover:text-indigo-300">Crear una cuenta</a>
+  </p>
+</div>
+{% endblock %}
