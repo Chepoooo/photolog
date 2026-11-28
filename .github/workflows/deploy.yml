@@ -34,7 +34,8 @@ jobs:
   deploy:
     needs: test
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    # Se activa poniendo el variable de repo DEPLOY_ENABLED=true (ver PLAN.md, paso 6).
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     steps:
       - uses: actions/checkout@v4
 

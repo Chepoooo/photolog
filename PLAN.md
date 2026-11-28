@@ -270,8 +270,10 @@ gh secret set EB_APPLICATION_NAME --body "photolog"
 gh secret set EB_ENVIRONMENT_NAME --body "photolog-env"
 ```
 
-Cada `push` a `main` ejecuta los tests y despliega (`.github/workflows/deploy.yml`).
+Cada `push` a `main` ejecuta los tests y, si has activado el despliegue, publica en EB.
 
+- [ ] `gh variable set DEPLOY_ENABLED --body "true"` (después de guardar los secretos;
+      sin esto el workflow solo ejecuta los tests).
 - [ ] Haz un cambio pequeño, `git commit` + `git push`, y mira la pestaña **Actions**.
 
 > 🔐 Mejora profesional: sustituir las claves por **OIDC** (GitHub se autentica con
